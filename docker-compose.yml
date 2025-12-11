@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+  # База данных PostgreSQL 17
+  db:
+    image: postgres:17
+    restart: always
+    environment:
+      POSTGRES_USER: fastapi_user
+      POSTGRES_PASSWORD: fastapi_password
+      POSTGRES_DB: fastapi_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - fastapi_network
+
+  # FastAPI приложение
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://fastapi_user:fastapi_password@db:5432/fastapi_db
+    depends_on:
+      - db
+    networks:
+      - fastapi_network
+
+# Именованный том для данных PostgreSQL (сохраняются между перезапусками)
+volumes:
+  postgres_data:
+
+# Внутренняя сеть для общения между контейнерами
+networks:
+  fastapi_network:
+    driver: bridge
